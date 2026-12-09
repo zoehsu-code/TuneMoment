@@ -27,7 +27,7 @@ jobs:
           # These server-only routes are excluded from the temporary runner checkout.
           rm -rf app/api app/projects app/mix app/sign-in app/sign-up app/studio middleware.ts
           mkdir -p public/demo
-          ffmpeg -nostdin -loglevel error -i docs/demo/our.mp4 -vn -c:a libmp3lame public/demo/soundtrack.mp3
+          cp docs/demo/our.mp4 public/demo/soundtrack.mp4
           cat > next.config.ts <<'EOF'
           import type { NextConfig } from 'next';
           const config: NextConfig = {
@@ -55,7 +55,7 @@ jobs:
               return { videoPath: file.name, filename: file.name, sizeBytes: file.size } as T;
             }
             if (url === '/api/generate') {
-              return { audioUrl: '/TuneMoment/demo/soundtrack.mp3' } as T;
+              return { audioUrl: '/TuneMoment/demo/soundtrack.mp4' } as T;
             }
             throw new Error('This feature needs the live TuneMoment backend.');
           ''')
@@ -84,7 +84,7 @@ jobs:
           test -s out/explore/index.html
           test -s out/profile/index.html
           test -s out/daw/index.html
-          test -s out/demo/soundtrack.mp3
+          test -s out/demo/soundtrack.mp4
           grep -Eq 'Preview Sample Soundtrack|Drop your video here' out/index.html
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hear how TuneMoment composes a soundtrack around the events in a video.">
+<title>TuneMoment — Turn moments into music</title>
+<style>
+:root{color-scheme:dark;background:#100f17;color:#faf7ff;font-family:system-ui,sans-serif;line-height:1.55}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 8%,#332052,transparent 42%)}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0}header{border-bottom:1px solid #423650}a{color:#e3caff;text-underline-offset:4px}a:focus-visible,video:focus-visible{outline:3px solid #e3caff;outline-offset:4px}.brand{font-weight:750;color:#faf7ff;text-decoration:none}.hero{padding:clamp(44px,8vw,92px) 0 42px}.hero p,.muted{color:#c9bdd6}.hero p{max-width:570px;font-size:1.15rem}h1{font-size:clamp(2.7rem,7.8vw,6rem);line-height:1.03;letter-spacing:-.06em;margin:0}h2{margin:0;font-size:clamp(1.5rem,3vw,2.25rem)}h3{font-size:1rem;margin:0 0 12px}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.card{padding:16px;border:1px solid #4c3b5d;border-radius:16px;background:#1d1729}.card:last-child{border-color:#9b72c4}video{display:block;width:100%;aspect-ratio:16/9;border-radius:9px;background:#08070c}.method{margin:44px 0;max-width:680px}footer{border-top:1px solid #423650;color:#c9bdd6}@media(max-width:620px){.compare{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="./">TuneMoment</a><a href="https://github.com/zoehsu-code/TuneMoment">GitHub</a></header>
+<main>
+<section class="hero"><h1>Turn moments into music.</h1><p>TuneMoment composes original soundtracks around the timing, motion, and mood of a video.</p></section>
+<section aria-labelledby="compare"><h2 id="compare">Same video, two soundtracks</h2><p class="muted">Play both versions with sound to compare how the music follows the action.</p>
+<div class="compare">
+<article class="card"><h3 id="baseline">Baseline · bananaMOV</h3><video aria-labelledby="baseline" controls playsinline preload="metadata" poster="demo/bananaMOV.jpg" src="demo/bananaMOV.mp4"><a href="demo/bananaMOV.mp4">Open the baseline video</a></video></article>
+<article class="card"><h3 id="tune">TuneMoment</h3><video aria-labelledby="tune" controls playsinline preload="metadata" poster="demo/our.jpg" src="demo/our.mp4"><a href="demo/our.mp4">Open the TuneMoment video</a></video></article>
+</div></section>
+<section class="method"><h2>How it works</h2><p class="muted">TuneMoment identifies key visual events, maps them to musical sections and accents, and uses ElevenLabs Music to generate a soundtrack around that plan.</p></section>
+</main>
+<footer><span>Built at MHacks 2026</span><a href="https://github.com/zoehsu-code/TuneMoment#readme">Project details</a></footer>
+</div>
+</body>
+</html>

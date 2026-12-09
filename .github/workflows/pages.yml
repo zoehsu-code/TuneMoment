@@ -1,0 +1,92 @@
+name: Deploy TuneMoment workspace
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: tunemoment-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prepare the static workspace build
+        run: |
+          # These server-only routes are excluded from the temporary runner checkout.
+          rm -rf app/api app/projects app/mix app/sign-in app/sign-up app/studio middleware.ts
+          mkdir -p public/demo
+          ffmpeg -nostdin -loglevel error -i docs/demo/our.mp4 -vn -c:a libmp3lame public/demo/soundtrack.mp3
+          cat > next.config.ts <<'EOF'
+          import type { NextConfig } from 'next';
+          const config: NextConfig = {
+            output: 'export',
+            basePath: '/TuneMoment',
+            trailingSlash: true,
+            images: { unoptimized: true },
+          };
+          export default config;
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def replace(path, before, after):
+              file = Path(path)
+              content = file.read_text()
+              if content.count(before) != 1:
+                  raise ValueError(f'Expected one match in {path}: {before}')
+              file.write_text(content.replace(before, after, 1))
+
+          # The original Create UI drives this local preview transport.
+          replace('hooks/useWorkflow.ts', '  const res = await fetch(url, init);', '''  if (url === '/api/upload' && init.body instanceof FormData) {
+              const file = init.body.get('video');
+              if (!(file instanceof File)) throw new Error('Choose a video first.');
+              return { videoPath: file.name, filename: file.name, sizeBytes: file.size } as T;
+            }
+            if (url === '/api/generate') {
+              return { audioUrl: '/TuneMoment/demo/soundtrack.mp3' } as T;
+            }
+            throw new Error('This feature needs the live TuneMoment backend.');
+          ''')
+          hook = Path('hooks/useWorkflow.ts')
+          content = hook.read_text()
+          start = content.index('  const data = (await res.json())')
+          end = content.index('  return data;', start) + len('  return data;')
+          hook.write_text(content[:start] + content[end:])
+          replace('components/tunemoment/CreateExperience.tsx',
+                  'Upload a moment. Give it its own soundtrack.',
+                  'Workspace demo · your video stays in your browser.')
+          replace('components/tunemoment/CreateExperience.tsx', 'Generate Music', 'Preview Sample Soundtrack')
+          replace('components/tunemoment/CreateExperience.tsx', "soundtrack: 'AI Soundtrack'", "soundtrack: 'Demo Soundtrack'")
+          replace('components/tunemoment/CreateExperience.tsx', '>AI Soundtrack</span>', '>Demo Soundtrack</span>')
+          replace('components/tunemoment/CreateExperience.tsx', 'disabled={downloading || !uploadedVideoPath}', 'disabled')
+          replace('components/tunemoment/CreateExperience.tsx', "Preparing video…' : 'Download", "Preparing video…' : 'Download (live app only)")
+          replace('app/layout.tsx', "url: '/icon.svg'", "url: '/TuneMoment/icon.svg'")
+          replace('app/layout.tsx', "url: '/apple-icon.png'", "url: '/TuneMoment/apple-icon.png'")
+          PY
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://zoehsu-code.github.io/TuneMoment/
+      - name: Verify exported routes
+        run: |
+          test -s out/index.html
+          test -s out/explore/index.html
+          test -s out/profile/index.html
+          test -s out/daw/index.html
+          test -s out/demo/soundtrack.mp3
+          grep -Eq 'Preview Sample Soundtrack|Drop your video here' out/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - uses: actions/deploy-pages@v4
